@@ -255,56 +255,10 @@ require('lazy').setup({
   'NMAC427/guess-indent.nvim', -- Detect tabstop and shiftwidth automatically
   {
     'MeanderingProgrammer/render-markdown.nvim',
+
     --ft = { 'markdown', 'codecompanion' },
   },
-  --'Thiago4532/mdmath.nvim',
-  {
-    'milanglacier/minuet-ai.nvim',
-    config = function()
-      require('minuet').setup {
-        -- Your configuration options here
-        provider = 'openai_fim_compatible',
-        n_completions = 1, -- recommend for local model for resource saving
-        -- I recommend beginning with a small context window size and incrementally
-        -- expanding it, depending on your local computing power. A context window
-        -- of 512, serves as an good starting point to estimate your computing
-        -- power. Once you have a reliable estimate of your local computing power,
-        -- you should adjust the context window to a larger value.
-        context_window = 512,
-        provider_options = {
-          openai_fim_compatible = {
-            -- For Windows users, TERM may not be present in environment variables.
-            -- Consider using APPDATA instead.
-            api_key = 'TERM',
-            name = 'Ollama',
-            end_point = 'http://localhost:11434/v1/completions',
-            model = 'qwen2.5-coder:7b',
-            optional = {
-              max_tokens = 56,
-              top_p = 0.9,
-            },
-          },
-        },
-        virtualtext = {
-          auto_trigger_ft = { 'c', 'python' },
-          keymap = {
-            -- accept whole completion
-            accept = '<A-Y>',
-            -- accept one line
-            accept_line = '<C-y>',
-            -- accept n lines (prompts for number)
-            -- e.g. "A-z 2 CR" will accept 2 lines
-            accept_n_lines = '<A-z>',
-            -- Cycle to prev completion item, or manually invoke completion
-            --prev = '<C-[>',
-            -- Cycle to next completion item, or manually invoke completion
-            next = '<C-n>',
-            dismiss = '<A-e>',
-          },
-        },
-      }
-    end,
-  },
+  'Thiago4532/mdmath.nvim',
 
   -- NOTE: Plugins can also be added by using a table,
   -- with the first argument being the link and the following
@@ -793,10 +747,12 @@ require('lazy').setup({
           },
         },
         neocmakelsp = {},
+        marksman = {}, -- markdown: gd on links/headings, references, symbols
         bashls = {
           cmd = { 'bash-language-server', 'start' },
           filetypes = { 'bash', 'sh', 'makefile' },
         },
+        vhdl_ls = {},
         --        arduino_language_server = {
         --          cmd = {
         --            'arduino-language-server',
@@ -849,6 +805,7 @@ require('lazy').setup({
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'stylua', -- Used to format Lua code
+        'black',
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
@@ -904,6 +861,7 @@ require('lazy').setup({
         c = { clang_format },
         cpp = { clang_format },
         -- Conform can also run multiple formatters sequentially
+        python = { 'black' },
         -- python = { "isort", "black" },
         --
         -- You can use 'stop_after_first' to run the first available formatter from the list
@@ -1015,24 +973,32 @@ require('lazy').setup({
   },
 
   {
-    'olimorris/codecompanion.nvim',
-    opts = {
-      interactions = {
-        --NOTE: Change the adapter as required
-        chat = { adapter = 'ollama', model = 'qwen3.5:9b' },
-        inline = { adapter = 'ollama' },
-      },
-
-      opts = {
-        log_level = 'DEBUG',
-      },
-    },
-    dependencies = {
-      'nvim-lua/plenary.nvim',
-      'nvim-treesitter/nvim-treesitter',
-      --'ravitemer/mcphub.nvim',
+    'dchinmay2/godbolt.nvim',
+    languages = {
+      c = { compiler = 'cc', options = {} },
+      -- any_additional_filetype = { compiler = ..., options = ... },
     },
   },
+
+  --{
+  --  'olimorris/codecompanion.nvim',
+  --  opts = {
+  --    interactions = {
+  --      --NOTE: Change the adapter as required
+  --      chat = { adapter = 'ollama', model = 'qwen3.5:9b' },
+  --      inline = { adapter = 'ollama' },
+  --    },
+
+  --    opts = {
+  --      log_level = 'DEBUG',
+  --    },
+  --  },
+  --  dependencies = {
+  --    'nvim-lua/plenary.nvim',
+  --    'nvim-treesitter/nvim-treesitter',
+  --    --'ravitemer/mcphub.nvim',
+  --  },
+  --},
 
   { -- You can easily change to a different colorscheme.
     -- Change the name of the colorscheme plugin below, and then
@@ -1131,7 +1097,7 @@ require('lazy').setup({
   --  Here are some example plugins that I've included in the Kickstart repository.
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
-  -- require 'kickstart.plugins.debug',
+  require 'kickstart.plugins.debug',
   -- require 'kickstart.plugins.indent_line',
   require 'kickstart.plugins.lint',
   -- require 'kickstart.plugins.autopairs',
